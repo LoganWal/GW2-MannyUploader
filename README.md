@@ -1,58 +1,63 @@
 # GW2 Manny Uploader
 
-Automatically upload arcdps logs to dps.report, GW2Wingman, and DonBot, and post report links to your Twitch chat. Supports Windows and Wine/Proton.
+MannyUploader is a Guild Wars 2 Nexus addon that automatically uploads arcdps combat logs to dps.report and GW2Wingman. You can also upload to DonBot and post dps.report links in Twitch chat.
 
 ## Install
 
-Requires [Raidcore Nexus](https://raidcore.gg/gw2/nexus) and arcdps saving compressed `.zevtc` logs.
+You need [Raidcore Nexus](https://raidcore.gg/gw2/nexus) and arcdps configured to save compressed `.zevtc` logs.
 
 1. Download the Windows x64 ZIP from the [latest release](https://github.com/LoganWal/GW2-MannyUploader/releases/latest).
-2. Extract `manny_uploader.dll` into `<Guild Wars 2>\addons\`.
-3. Launch the game, enable MannyUploader in Nexus, and choose destinations in Nexus options > MannyUploader.
+2. Extract `manny_uploader.dll` directly into `<Guild Wars 2>\addons\`.
+3. Start the game and enable **MannyUploader** in Nexus.
 
-Nexus checks GitHub Releases for updates and reloads the addon when possible.
+In **Nexus options > MannyUploader**, check **Log folder**. It defaults to `<Guild Wars 2>\arcdps.cbtlogs`. If arcdps saves logs in subfolders, select **Include subdirectories**. Click **Save settings** after making changes.
 
-## Use
+## Uploads
 
-Open the list from the quick-access icon or Alt+Shift+M.
+Press **Alt+Shift+M** or click the quick-access icon to open the log list.
 
-- Log folder: defaults to `<Guild Wars 2>\arcdps.cbtlogs`. Change it in options if needed.
-- Show New: watches logs completed after the addon loads. Show Last 24 Hours: includes the previous day's logs.
-- Copy links: copy dps.report URLs or one DonBot aggregate URL for selected fights.
-- Reupload / Rechat: explicitly resend a log or Twitch message. Upload history prevents automatic repeats across restarts.
+- **Show New** scans for logs written since the addon loaded.
+- **Show Last 24 Hours** also picks up earlier logs from the past 24 hours. This can upload older fights.
+- **Retry** retries a failed upload. **Reupload** sends the log again without posting to Twitch. **Rechat** resends the Twitch message.
 
-![MannyUploader options and recent logs with per-provider upload status](docs/images/addon-overview.png)
+Select fights to copy their dps.report links or a single DonBot aggregate link.
 
-## Connect destinations
+![MannyUploader settings and upload status for recent fights](docs/images/addon-overview.png)
 
-- dps.report / GW2Wingman: enabled by default. Toggle them in the list or options.
-- DonBot: select DonBot, enter your GW2 API key, select Verify DonBot, and choose an authorized server. Auto post to Discord is optional.
-- Twitch: select Connect Twitch to open authorization, authorize your broadcaster account, then select Twitch to post report links. Requires dps.report. Keep the authorization browser window off stream.
+## Destinations
 
-With dps.report enabled, the other destinations wait for its link. Without it, Wingman and DonBot upload directly.
+**dps.report** and **GW2Wingman** are on by default. You can turn either off in the log list or options. GW2Wingman skips WvW logs.
 
-![Twitch chat showing MannyUploader encounter results and report links](docs/images/twitch-chat.png)
+When dps.report is on, GW2Wingman and DonBot wait for the report link. If the report fails, retry it to continue. When dps.report is off, both services receive logs directly.
 
-Credentials use protected storage. Wine provides weaker protection, flagged in options. Disconnect DonBot and Twitch before permanently removing the addon.
+### DonBot
+
+Enable **DonBot**, enter your GW2 API key, click **Verify DonBot**, then choose a server. To share reports in Discord, enable **Auto post to Discord**.
+
+### Twitch
+
+Leave dps.report enabled. Click **Connect Twitch**, authorize your broadcaster account in the browser, then enable **Twitch**. Keep the authorization window off stream.
+
+![Report links in Twitch chat](docs/images/twitch-chat.png)
+
+Wine offers less protection for saved credentials. Before uninstalling, disconnect DonBot and Twitch in options.
 
 ## Troubleshooting
 
-- Missing logs: check the log folder, subdirectory option, and that arcdps saves `.zevtc` files.
-- Addon missing: check that `manny_uploader.dll` is directly inside the game's `addons` folder.
-- Upload failed: check the row's status and use the offered retry.
-- [Report an issue](https://github.com/LoganWal/GW2-MannyUploader/issues) with versions, status text, and reproduction steps. Leave out credentials and private data.
+- **Missing logs?** Check the log folder and subdirectory settings. Confirm that arcdps is writing `.zevtc` files there.
+- **Missing addon?** Check that `manny_uploader.dll` is directly inside `addons`, outside any ZIP subfolder.
+
+[Report an issue](https://github.com/LoganWal/GW2-MannyUploader/issues) with the addon version, status text and steps to reproduce the problem. Omit API keys, tokens and personal information.
 
 ## Development
 
-Requires stable Rust and CMake 3.30+. The addon builds for Windows x64 with MSVC.
+Build on Windows x64 with stable Rust, the MSVC toolchain and CMake 3.30 or newer.
 
 ```sh
 cargo test --locked -p manny-uploader
 cargo build --locked -p manny-uploader-addon --release --target x86_64-pc-windows-msvc
 ```
 
-The **Build DLL** action provides one verified MSVC DLL for development. The manual **Release validation** workflow runs the full native release checks. Native in-game validation remains required before a public release.
-After those checks, **Publish Nexus release** can publish the verified DLL and ZIP from that exact validation run.
-See [Rust development](rust/README.md) for build and lifecycle details.
+The DLL is in `target/x86_64-pc-windows-msvc/release/`.
 
-[Architecture](docs/architecture/overview.md) | [Behavior contracts](docs/contracts/README.md) | [Windows validation](docs/release/native-windows-validation.md) | [Release evidence](docs/release/evidence-template.md) | [Third-party licenses](THIRD_PARTY_NOTICES.md)
+[Third-party licenses](THIRD_PARTY_NOTICES.md)
